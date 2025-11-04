@@ -55,9 +55,47 @@ export interface SearchResponse {
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:9000";
 
+/**
+ * Unified search - handles both simple and complex searches automatically
+ * Use this for the main search box!
+ */
+export async function unifiedSearch(query: string, filters?: Omit<SearchFilters, 'searchQuery'>): Promise<SearchResponse> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/jobs/unified-search`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        query,
+        ...filters,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error("Error in unified search:", error);
+    throw error;
+  }
+}
+
+/**
+ * Regular search with filters (for backward compatibility)
+ */
 export async function searchJobs(filters: SearchFilters): Promise<SearchResponse> {
   try {
-    // Use new standalone job search backend
+    // Use unified search if searchQuery is provided
+    if (filters.searchQuery) {
+      const { searchQuery, ...restFilters } = filters;
+      return unifiedSearch(searchQuery, restFilters);
+    }
+
+    // Fallback to regular search endpoint
     const response = await fetch(`${API_BASE_URL}/api/jobs/search`, {
       method: "POST",
       headers: {

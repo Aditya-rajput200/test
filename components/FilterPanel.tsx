@@ -15,9 +15,12 @@ export default function FilterPanel({
   availableSkills,
 }: FilterPanelProps) {
   const [showAllSkills, setShowAllSkills] = useState(false);
+  
+  // Safety check: ensure availableSkills is an array
+  const safeSkills = availableSkills || [];
   const displayedSkills = showAllSkills
-    ? availableSkills
-    : availableSkills.slice(0, 10);
+    ? safeSkills
+    : safeSkills.slice(0, 10);
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 space-y-6">
@@ -179,7 +182,7 @@ export default function FilterPanel({
       </div>
 
       {/* Skills */}
-      {availableSkills.length > 0 && (
+      {safeSkills.length > 0 && (
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
             Skills
@@ -205,12 +208,12 @@ export default function FilterPanel({
               </label>
             ))}
           </div>
-          {availableSkills.length > 10 && (
+          {safeSkills.length > 10 && (
             <button
               onClick={() => setShowAllSkills(!showAllSkills)}
               className="text-sm text-blue-600 hover:text-blue-700 mt-2"
             >
-              {showAllSkills ? "Show Less" : `Show All (${availableSkills.length})`}
+              {showAllSkills ? "Show Less" : `Show All (${safeSkills.length})`}
             </button>
           )}
         </div>
